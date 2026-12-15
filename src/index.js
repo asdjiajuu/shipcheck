@@ -82,25 +82,66 @@ async function getReadiness({ projectKey, fixVersion }) {
 }
 
 // ------------------------------------------------------------- Confluence
+// Page creation uses the Confluence v2 API: the manifest carries the
+// fine-grained write:page:confluence scope, which does not authorise the
+// v1 POST /wiki/rest/api/content endpoint (401 "scope does not match").
+// The space lookup stays on v1 (GET /wiki/rest/api/space), which is what
+// the manifest's read:confluence-space.summary scope authorises; the v2
+// GET /wiki/api/v2/spaces endpoint would need read:space:confluence.
+async function resolveSpaceId(spaceKey) {
+  const byKey = await api.asApp().requestConfluence(
+    route`/wiki/rest/api/space/${spaceKey}`
+  );
+  if (byKey.ok) {
+    const space = await byKey.json();
+    if (space?.id) return String(space.id);
+  }
+  // Fallback: list spaces and match the key case-insensitively (the demo
+  // site shows /spaces/Team/ in URLs while callers pass TEAM).
+  const list = await api.asApp().requestConfluence(
+    route`/wiki/rest/api/space?limit=250`
+  );
+  if (!list.ok) {
+    throw new Error(`Confluence space lookup failed: ${list.status} ${await list.text()}`);
+  }
+  const data = await list.json();
+  const hit = (data.results || []).find(
+    (s) => (s.key || '').toLowerCase() === String(spaceKey).toLowerCase()
+  );
+  if (!hit?.id) {
+    const known = (data.results || []).map((s) => s.key).join(', ');
+    throw new Error(`Confluence space not found for key ${spaceKey} (known keys: ${known})`);
+  }
+  return String(hit.id);
+}
+
 async function createReportPage({ projectKey, fixVersion, spaceKey }) {
+  if (!spaceKey) throw new Error('spaceKey is required');
   const readiness = await getReadiness({ projectKey, fixVersion });
   const adf = reportAdf({ projectKey, fixVersion, result: readiness });
+  const spaceId = await resolveSpaceId(spaceKey);
   const res = await api.asApp().requestConfluence(
-    route`/wiki/rest/api/content`,
+    route`/wiki/api/v2/pages`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        type: 'page',
+        spaceId,
+        status: 'current',
         title: `Release readiness — ${projectKey}${fixVersion ? ` ${fixVersion}` : ''} (${readiness.score}/100)`,
-        space: { key: spaceKey },
-        body: { atlas_doc_format: { value: JSON.stringify(adf), representation: 'atlas_doc_format' } },
+        body: { representation: 'atlas_doc_format', value: JSON.stringify(adf) },
       }),
     }
   );
   if (!res.ok) throw new Error(`Confluence page creation failed: ${res.status} ${await res.text()}`);
   const page = await res.json();
-  return { ...readiness, reportUrl: page._links?.webui || null, pageId: page.id };
+  const webui = page._links?.webui || null;
+  const reportUrl = !webui
+    ? null
+    : webui.startsWith('http')
+      ? webui
+      : `https://one-atlas-rmde.atlassian.net${webui.startsWith('/wiki') ? '' : '/wiki'}${webui}`;
+  return { ...readiness, reportUrl, pageId: page.id };
 }
 
 // ------------------------------------------------------------- Gap subtasks
