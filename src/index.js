@@ -82,27 +82,29 @@ async function getReadiness({ projectKey, fixVersion }) {
 }
 
 // ------------------------------------------------------------- Confluence
-// Page creation uses the Confluence v2 API: the manifest carries the
-// fine-grained write:page:confluence scope, which does not authorise the
-// v1 POST /wiki/rest/api/content endpoint (401 "scope does not match").
-// The space lookup stays on v1 (GET /wiki/rest/api/space), which is what
-// the manifest's read:confluence-space.summary scope authorises; the v2
-// GET /wiki/api/v2/spaces endpoint would need read:space:confluence.
+// Both page creation and space lookup use the Confluence v2 API: the
+// manifest carries the fine-grained write:page:confluence and
+// read:space:confluence scopes, which do not authorise the v1 endpoints
+// (401 "scope does not match"), and the v1 space endpoint has been removed
+// entirely (410 GoneException).
 async function resolveSpaceId(spaceKey) {
   const byKey = await api.asApp().requestConfluence(
-    route`/wiki/rest/api/space/${spaceKey}`
+    route`/wiki/api/v2/spaces?keys=${spaceKey}`
   );
   if (byKey.ok) {
-    const space = await byKey.json();
-    if (space?.id) return String(space.id);
+    const data = await byKey.json();
+    const hit = (data.results || [])[0];
+    if (hit?.id) return String(hit.id);
   }
   // Fallback: list spaces and match the key case-insensitively (the demo
   // site shows /spaces/Team/ in URLs while callers pass TEAM).
   const list = await api.asApp().requestConfluence(
-    route`/wiki/rest/api/space?limit=250`
+    route`/wiki/api/v2/spaces?limit=250`
   );
   if (!list.ok) {
-    throw new Error(`Confluence space lookup failed: ${list.status} ${await list.text()}`);
+    throw new Error(
+      `Confluence space lookup failed: byKey ${byKey.status}, list ${list.status} ${await list.text()}`
+    );
   }
   const data = await list.json();
   const hit = (data.results || []).find(
@@ -110,7 +112,9 @@ async function resolveSpaceId(spaceKey) {
   );
   if (!hit?.id) {
     const known = (data.results || []).map((s) => s.key).join(', ');
-    throw new Error(`Confluence space not found for key ${spaceKey} (known keys: ${known})`);
+    throw new Error(
+      `Confluence space not found for key ${spaceKey} (byKey status ${byKey.status}; known keys: ${known})`
+    );
   }
   return String(hit.id);
 }
