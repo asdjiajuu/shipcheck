@@ -1,0 +1,207 @@
+modules:
+  jira:projectPage:
+    - key: shipcheck-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ShipCheck — Release Readiness
+  jira:issuePanel:
+    - key: shipcheck-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ShipCheck
+      icon: https://developer.atlassian.com/console/img/forge-icon.svg
+  rovo:agent:
+    - key: shipcheck-agent
+      name: "ShipCheck"
+      description: "Release readiness agent: scores a Jira release, finds what's
+        blocking it, and publishes the audit to Confluence."
+      prompt: resource:agent-resources;prompt.txt
+      conversationStarters:
+        - Is 2.4 ready to ship?
+        - What's blocking the release?
+        - Publish the readiness report to Confluence
+        - File subtasks for the release gaps
+      actions:
+        - get-release-readiness
+        - list-blocked-issues
+        - find-issues-missing-specs
+        - create-readiness-report
+        - create-gap-subtasks
+      skills:
+        - release-readiness
+      followUpPrompt: >
+        Suggest one concrete next step based on the readiness result, for
+        example publishing the report or filing gap subtasks.
+  rovo:skill:
+    - key: release-readiness
+      source:
+        dir: skills/release-readiness
+      dependencies:
+        tools:
+          - get-release-readiness
+          - list-blocked-issues
+          - find-issues-missing-specs
+          - create-readiness-report
+          - create-gap-subtasks
+  rovo:mcp:
+    - key: shipcheck-mcp
+      name: "ShipCheck MCP"
+      tools:
+        - get-release-readiness
+        - list-blocked-issues
+        - find-issues-missing-specs
+        - create-readiness-report
+        - create-gap-subtasks
+  action:
+    - key: get-release-readiness
+      name: Get release readiness
+      function: getReadinessAction
+      actionVerb: GET
+      description: >
+        Score a Jira project's release readiness (0-100) for a given project key
+        and optional fix version. Returns the score, verdict, and the deduction
+        breakdown (blocked, unassigned, missing spec, stale, unestimated
+        issues).
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, e.g. PROJ
+        fixVersion:
+          title: Fix version
+          type: string
+          required: false
+          description: Release / fix version name, e.g. 2.4
+    - key: list-blocked-issues
+      name: List blocked issues
+      function: listBlockedAction
+      actionVerb: GET
+      description: >
+        List issues in the project that are blocked (linked as blocked-by, or
+        flagged) for the given fix version, with their key, summary, assignee
+        and status.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, e.g. PROJ
+        fixVersion:
+          title: Fix version
+          type: string
+          required: false
+          description: Release / fix version name, e.g. 2.4
+    - key: find-issues-missing-specs
+      name: Find issues missing specs
+      function: findMissingSpecsAction
+      actionVerb: GET
+      description: >
+        Find release issues that have no linked Confluence page (no "mentions"
+        remote link to Confluence and no spec link in the description).
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, e.g. PROJ
+        fixVersion:
+          title: Fix version
+          type: string
+          required: false
+          description: Release / fix version name, e.g. 2.4
+    - key: create-readiness-report
+      name: Create readiness report
+      function: createReportAction
+      actionVerb: GET
+      description: >
+        Publish the release readiness report as a Confluence page in the given
+        space. Ask the user to confirm the space key before calling.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, e.g. PROJ
+        fixVersion:
+          title: Fix version
+          type: string
+          required: false
+          description: Release / fix version name, e.g. 2.4
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: false
+          description: Space where the report page will be created, e.g. TEAM
+    - key: create-gap-subtasks
+      name: Create gap subtasks
+      function: createGapSubtasksAction
+      actionVerb: GET
+      description: >
+        Create one Jira subtask per release gap (blocked, unassigned, missing
+        spec) under a parent issue. Ask the user to confirm the parent issue key
+        before calling.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, e.g. PROJ
+        fixVersion:
+          title: Fix version
+          type: string
+          required: false
+          description: Release / fix version name, e.g. 2.4
+        parentIssueKey:
+          title: Parent issue key
+          type: string
+          required: false
+          description: Issue that will own the gap subtasks, e.g. PROJ-100
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getReadinessAction
+      handler: index.getReadinessAction
+    - key: listBlockedAction
+      handler: index.listBlockedAction
+    - key: findMissingSpecsAction
+      handler: index.findMissingSpecsAction
+    - key: createReportAction
+      handler: index.createReportAction
+    - key: createGapSubtasksAction
+      handler: index.createGapSubtasksAction
+    - key: weeklyDigest
+      handler: index.weeklyDigest
+  scheduledTrigger:
+    - key: weekly-readiness-digest
+      function: weeklyDigest
+      interval: week
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+    - write:page:confluence
+    - read:confluence-space.summary
+    - storage:app
+    - read:chat:rovo
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-resources
+    path: src/agent
+app:
+  rovo:
+    tag: shipchk
+    description: Score Jira release readiness and file the gaps as work.
+    keywords:
+      - release
+      - readiness
+      - blockers
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/b61cc232-88c6-417b-8713-15eee8221987
