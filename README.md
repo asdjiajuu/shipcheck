@@ -71,8 +71,8 @@ SUBMISSION.md                 Devpost submission draft + demo video script
 - **MCP:** `rovo:mcp` key `shipcheck-mcp`, name "ShipCheck MCP", exposes the
   same five action keys as tools. After install, enable Tools for the app in
   Atlassian Administration → Apps → Connected apps, then connect any MCP
-  client to `https://mcp.atlassian.com/forge/<app-id>` (the real URL is
-  issued at deploy time; see Deploy steps).
+  client to
+  `https://mcp.atlassian.com/forge/b61cc232-88c6-417b-8713-15eee8221987`.
 - **No Forge LLM calls:** the app deliberately uses Rovo's own LLM via the
   agent instead of calling Forge LLM APIs, so there is no LLM billing and
   nothing to enable. (Codegeist notes this is optional.)
@@ -106,21 +106,21 @@ report), `read:confluence-space.summary`, `storage:app` (cache last score).
 Run `forge lint` after first deploy — it flags any scope the code uses but
 the manifest omits, and the manifest can be corrected then.
 
-## Status / what is NOT done yet
-- ✅ Complete Forge app source, manifest, agent prompt, skill, MCP wiring,
-  scoring logic + tests (all tests pass — see below).
-- ⏳ NOT deployed or installed: that needs the owner's Atlassian account +
-  API token + a developer site. No account was created, no money spent.
-- ⏳ NOT submitted to Devpost; no YouTube demo video recorded yet (shot-by-shot
-  script in `DEMO_VIDEO_SCRIPT.md`, ≤ 3:00; submission text ready in
-  `DEVPOST_SUBMISSION.md`).
-- ⏳ App ID in `manifest.yml` is a placeholder (`ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000`).
-  `forge create` / first `forge deploy` assigns the real ID — do not hand-edit
-  it to a guessed value.
-- ⚠️ Demo caveat: `demo-data/seed.json` scores 56/100 only when run near
-  22 Nov 2026 — the stale-issue rule (>14 days) means more issues count as
-  stale if the demo is recorded later in December. Recompute the score on
-  recording day (one command in README) and use the fresh number on camera.
+## Status
+- ✅ Deployed to production (v4.0.0) and installed on a live Atlassian site;
+  installation link for judges is in `DEVPOST_SUBMISSION.md`.
+- ✅ Verified end to end on the live site: Jira project page scores the demo
+  release 56/100 ("Not ready"), the Rovo agent calls
+  `get-release-readiness` for real and reports the same score, the
+  Confluence report page is created via the v2 API, and gap subtasks are
+  filed under the release tracker.
+- ✅ Demo video recorded from real screens (2:43):
+  https://youtu.be/EF531S3-7mc
+- ✅ App ID: `b61cc232-88c6-417b-8713-15eee8221987`
+  (manifest: `ari:cloud:ecosystem::app/b61cc232-88c6-417b-8713-15eee8221987`).
+- ⚠️ Demo caveat: the stale-issue rule (>14 days) means a fixed demo
+  dataset scores differently as calendar days pass; recompute the score on
+  the day you test and compare against the fresh number.
 
 ## Verification done in this workspace
 - `node --test tests/readiness.test.js` — 8 tests, all passing (score math,
@@ -141,9 +141,10 @@ the manifest omits, and the manifest can be corrected then.
   owner where to get her own API token from id.atlassian.com; no secret
   values anywhere in the repo. `.gitignore` covers `node_modules/`, `.forge/`,
   `*.log`.
-- `forge lint` / `forge deploy` NOT run: both require `forge login` (owner's
-  Atlassian account + API token). That is the first her-only step below.
-- Demo video NOT recorded (needs the live deployment for real footage);
-  shot-by-shot script in `DEMO_VIDEO_SCRIPT.md` (≤ 3:00).
-- Devpost submission text ready in `DEVPOST_SUBMISSION.md` (placeholders for
-  install link, video URL, repo URL — fill after her steps).
+- Live verification (2026-12-13 to 2026-12-15): production deploy v4.0.0,
+  five Rovo/MCP tools exposed and called for real (score 56/100, matching
+  the Jira page), Confluence report page created, six gap subtasks filed.
+- Demo video recorded from real screens and uploaded (2:43):
+  https://youtu.be/EF531S3-7mc
+- Devpost submission text complete in `DEVPOST_SUBMISSION.md` (install
+  link, video, repository and App ID filled in).

@@ -1,8 +1,10 @@
 # ShipCheck — Devpost Submission (Codegeist 2026)
 
-**Status: DRAFT — submission-ready text. Do NOT submit until the bracketed
-placeholders are filled in after her deployment steps (install link, demo
-video URL, real app ID).**
+**Status: READY TO SUBMIT (checked 2026-12-16 against the Devpost checklist
+email of 2026-12-15). Install link, demo video, repository and App ID are
+filled in below. One item remains before submitting: the demo video must be
+switched from unlisted to public on YouTube (checklist requires a public
+video under five minutes; ours is 2:43).**
 
 - **Hackathon:** Codegeist 2026 — "Build with context. Ship with confidence."
 - **Devpost page:** https://codegeist2026.devpost.com
@@ -33,16 +35,17 @@ One score, one verdict, one action list: is this release ready to ship?
   rather than claimed.
 
 ## Demo video
-[PASTE YOUTUBE URL HERE after recording — see DEMO_VIDEO_SCRIPT.md.
-Unlisted YouTube video, ≤ 3 minutes, end-to-end live demo.]
+https://youtu.be/EF531S3-7mc (2:43, uploaded 2026-12-15; switch to public before submitting)
 
 ## Installation link (for judges)
-[PASTE FORGE DISTRIBUTION INSTALL LINK HERE after `forge deploy -e production`
-+ Distribution → share installation link in the developer console.]
+https://developer.atlassian.com/console/install/b61cc232-88c6-417b-8713-15eee8221987?signature=AYABeMo5Iqb9wJct%2F5j8s7gW0CMAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB8kXsAYx5VLAEzKS1Zp4zIQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLNU5IQ0z1ViNtkpRgIBEIA7sMmJyrL1nUSarmqXJdyuP8tka%2Fdyq5W1lE7dF1aBlsGKQg%2FtF2KF%2B%2BV8OBkC%2F3qyAtL9M9pGj0W5%2Bj4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgE4J2EYGksMdVzlOURItXNDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMlkMKrIj9nl3%2FWPNZAgEQgDtD2po5mIcIOGBr6db4nlUsAywmgUKG1r84OmU573A0YS8mYO0LoYEXeIO6SYR9jUf4bCnjcZ41KiaRdgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEATg2hLW2CK4%2BDH%2FUUxv2oAkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwLQB4i2E8nUjlDbNgCARCAO6ntoAL19CGVvAMY56n05HIu%2B8%2B%2Fa3B%2BIqvP228Df3rpmODASQ%2Fzkau8vscJuMpOnc6dd2u1T25Cl3W5AgAAAAAMAAAQAAAAAAAAAAAAAAAAADh7g%2BkQEtBH%2FG0eUvOHR2H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLgOT1E6uhQQMk72nJsmYzDc1IrvaC%2FZ%2BMKv0s8HqC0TmmPEMBODeonAg5RJlw4weBDMs0wzjIyhcL2bXindXiwMow%3D&product=confluence&product=jira
+
+## App ID (Developer Console)
+`b61cc232-88c6-417b-8713-15eee8221987`
+(full manifest ID: `ari:cloud:ecosystem::app/b61cc232-88c6-417b-8713-15eee8221987`)
 
 ## Public code repository
-[PASTE PUBLIC REPO URL HERE — GitHub repo containing this code, MIT license.
-Make sure the repo has no credentials; see README "Verification".]
+https://github.com/asdjiajuu/shipcheck
 
 ## What it does
 Release managers audit every release by hand: which issues are blocked, who
@@ -78,9 +81,10 @@ become a Jira subtask under a release tracker.
   `/rest/api/3/issue`. Scopes: `read:jira-work`, `write:jira-work`.
 - **Confluence:** detects missing specs by checking issue links and
   descriptions for Confluence references; publishes the readiness report as
-  a page in ADF (Atlassian Document Format) via `/wiki/rest/api/content`.
-  Scopes: `read:page:confluence`, `write:page:confluence`,
-  `read:confluence-space.summary`.
+  a page in ADF (Atlassian Document Format) via the Confluence v2 API
+  (`/wiki/api/v2/spaces` to resolve the space, `/wiki/api/v2/pages` to
+  create). Scopes: `read:page:confluence`, `write:page:confluence`,
+  `read:space:confluence`.
 - **Rovo (agent):** a `rovo:agent` module with a system prompt, four
   conversation starters, five actions, and a follow-up prompt. The agent may
   only act through its declared tools — it never invents issue data; every
@@ -94,7 +98,7 @@ become a Jira subtask under a release tracker.
   (`src/index.js` handlers, re-exported in `src/mcp.js`). After install,
   enable Tools for the app in Atlassian Administration → Apps → Connected
   apps, then connect any MCP client to
-  `https://mcp.atlassian.com/forge/<app-id>`.
+  `https://mcp.atlassian.com/forge/b61cc232-88c6-417b-8713-15eee8221987`.
 - **Runs on Atlassian:** the whole app runs on Forge (runtime nodejs24.x).
   No external service, no egress, no Forge LLM calls (it uses Rovo's own LLM
   via the agent, so there is no LLM billing to enable).
@@ -136,10 +140,18 @@ instead of a document nobody re-opens.
   fixed demo dataset scores differently as calendar days pass. The demo
   script now requires recomputing the score on recording day and reading the
   fresh number on camera instead of a baked-in figure.
-- **Verification without a live site.** `forge lint` and `forge deploy` need
-  an Atlassian login, so pre-submission verification was done statically:
-  manifest/function/action cross-checks, `node --check`, esbuild bundle check
-  of the JSX frontend, and the 8 unit tests.
+- **Rovo tools that silently don't exist.** The agent answered fluently but
+  never called its tools — and once invented a score. Root cause, found by
+  isolating a minimal app: the manifest field is `actionVerb`, not
+  `actionType`, and every action input needs a `description` or lint rejects
+  the module. After the fix, the agent calls `get-release-readiness` for
+  real and reports the same 56/100 as the Jira page.
+- **Deprecated Confluence endpoints.** Report publishing first failed with
+  401 "scope does not match" (v1 content API vs granular scopes), then 410
+  Gone — Atlassian has removed the v1 space endpoint. The fix was a full
+  move to the Confluence v2 API plus the `read:space:confluence` scope,
+  verified end-to-end on a live site: report page created, six gap subtasks
+  filed under the release tracker.
 
 ## Accomplishments that we're proud of
 - A real, installable Forge app — not a mockup: Jira + Confluence REST,
@@ -179,5 +191,5 @@ Atlassian MCP (`rovo:mcp`) · UI Kit / `@forge/react` · Node.js 24 · `node:tes
 4. Ask it to publish the report; give a Confluence space key when asked.
 5. MCP: Atlassian Administration → Apps → Connected apps → ShipCheck →
    enable Tools; connect any MCP client to
-   `https://mcp.atlassian.com/forge/<app-id>` and call
+   `https://mcp.atlassian.com/forge/b61cc232-88c6-417b-8713-15eee8221987` and call
    `get-release-readiness`.
